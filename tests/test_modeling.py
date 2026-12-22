@@ -84,7 +84,7 @@ def test_jacobian_derivative():
 def test_works_as_an_arm_of_dqrobotics(arm):
     """The methods that dqrobotics has run in its own copy of the C++ library, on an object that _core made."""
     last = len(TYPES) - 1
-    assert isinstance(arm, DQ_SerialManipulator)
+    assert issubclass(SerialManipulatorSimulatorFriendly, DQ_SerialManipulator)
     assert arm.get_dim_configuration_space() == len(TYPES)
     assert isinstance(arm.fkm(Q), DQ)
     assert arm.fkm(Q) == arm.raw_fkm(Q, last)

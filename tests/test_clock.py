@@ -78,7 +78,7 @@ def test_safe_sleep_needs_a_signaler():
     clock = Clock(0.01)
     clock.init()
     with pytest.raises(TypeError):
-        clock.safe_sleep_seconds(0.1, None)
+        clock.safe_sleep_seconds(0.1, None)  # pyright: ignore[reportArgumentType]
 
 
 def test_times_and_statistics():

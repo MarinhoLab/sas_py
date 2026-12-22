@@ -74,6 +74,12 @@ def moved(x, offset):
     return (1 + 0.5 * E_ * offset) * x
 
 
+def last_error(controller):
+    error = controller.get_last_error()
+    assert error is not None
+    return error
+
+
 def position_error(arm, q, xd):
     return np.linalg.norm((translation(arm.fkm(q)) - translation(xd)).vec4())
 
@@ -91,7 +97,7 @@ def test_reaches_the_target(arm):
     np.testing.assert_allclose((rotation(arm.fkm(q)) - rotation(xd)).vec4(), np.zeros(4), atol=1e-2)
     # The results of the last step are the ones for the positions that it got.
     assert c.get_last_robot_pose() == arm.fkm(before)
-    rotation_error, translation_error = c.get_last_error()
+    rotation_error, translation_error = last_error(c)
     np.testing.assert_allclose(translation_error, (translation(arm.fkm(before)) - translation(xd)).vec4(), atol=1e-12)
     assert np.linalg.norm(rotation_error) < 1e-2
 
@@ -109,10 +115,10 @@ def test_errors_decay_with_the_gain(arm):
     c = controller(arm, alpha=0.5, damping=0.001)
     steps = move(c, arm.fkm(Q + 0.2), 11)
     next(steps)
-    first = c.get_last_error()
+    first = last_error(c)
     for _ in steps:
         pass
-    ratios = np.linalg.norm(c.get_last_error(), axis=1) / np.linalg.norm(first, axis=1)
+    ratios = np.linalg.norm(last_error(c), axis=1) / np.linalg.norm(first, axis=1)
     np.testing.assert_allclose(ratios, (1 - GAIN * PERIOD) ** 10, rtol=0.05)
 
 
@@ -182,4 +188,4 @@ def test_verbose_settings():
     with pytest.raises(ValueError, match="other"):
         normalize_verbose({"other": True})
     with pytest.raises(TypeError):
-        normalize_verbose("rcm")
+        normalize_verbose("rcm")  # pyright: ignore[reportArgumentType]

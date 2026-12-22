@@ -101,7 +101,7 @@ def test_exceptions_of_overrides_arrive_unchanged():
 
 def test_positions_have_to_be_a_vector():
     class Driver(RobotDriver):
-        def get_joint_positions(self):
+        def get_joint_positions(self):  # pyright: ignore[reportIncompatibleMethodOverride]
             return None
 
     with pytest.raises(RuntimeError, match="cast"):
@@ -110,11 +110,11 @@ def test_positions_have_to_be_a_vector():
 
 def test_driver_needs_a_signaler():
     with pytest.raises(TypeError):
-        RobotDriver(None)
+        RobotDriver(None)  # pyright: ignore[reportArgumentType]
 
 
 def wait_for_alarm(driver, timeout=10.0):
-    """Return the message of the watchdog's exception, or None if there is no alarm."""
+    """Return the message of the watchdog's exception. It is empty if there is no alarm."""
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         try:
@@ -122,7 +122,7 @@ def wait_for_alarm(driver, timeout=10.0):
         except RuntimeError as e:
             return str(e)
         time.sleep(0.01)
-    return None
+    return ""
 
 
 def test_watchdog_needs_a_signal_in_every_period():

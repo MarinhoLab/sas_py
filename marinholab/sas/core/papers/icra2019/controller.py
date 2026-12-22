@@ -51,19 +51,19 @@ class Controller:
     def __init__(self,
                  kinematics: DQ_SerialManipulator,
                  gain: float,
-                 damping: float,
+                 damping: float | np.ndarray,
                  alpha: float,
-                 rcm_constraints: Sequence[tuple[DQ, float, int]],
+                 rcm_constraints: Sequence[tuple[DQ, float, int]] | None,
                  vfi_gain: float = 2.0,
                  **kwargs) -> None:
         """
         Initialize the controller.
         :param kinematics: A suitable DQ_SerialManipulator object.
         :param gain: A positive float. Controller proportional gain.
-        :param damping: A positive float. Damping factor.
+        :param damping: A positive float. Damping factor. Or the damping matrix, which is used as it is, not squared.
         :param alpha: A float between 0 and 1. Soft priority between translation and rotation.
         :param rcm_constraints: A list of tuples (p, r, ith), where p is the position of the constraint as a pure quaternion
-        r is the radius of the constraint, and ith is the index of the joint this constraint relates to.
+        r is the radius of the constraint, and ith is the index of the joint this constraint relates to. None if there are no constraints.
         :param vfi_gain: Violation Field Indicator gain applied to the RCM constraints.
         :param kwargs: Optional keyword arguments. Recognized keys: ``verbose``
             (bool or dict) — per-category debug output; ``True`` prints
@@ -74,9 +74,9 @@ class Controller:
         self.qp_solver = Solver()
         self.kinematics: DQ_SerialManipulator = kinematics
         self.gain: float = gain
-        self.damping: float = damping
+        self.damping: float | np.ndarray = damping
         self.alpha: float = alpha
-        self.rcm_constraints: Sequence[tuple[DQ, float, int]] = rcm_constraints
+        self.rcm_constraints: Sequence[tuple[DQ, float, int]] | None = rcm_constraints
         self.vfi_gain: float = vfi_gain
         self.er_accumulated: np.ndarray = np.zeros((4,))
         self.et_accumulated: np.ndarray = np.zeros((4,))
