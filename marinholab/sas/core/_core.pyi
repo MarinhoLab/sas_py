@@ -130,7 +130,13 @@ class RobotDriver:
         time_point_from_the_client: datetime,
         time_point_from_the_server: datetime,
         status: bool,
-    ) -> None: ...
+    ) -> None:
+        """Tell the watchdog that the client is alive, or, with a false status, that the robot has to stop.
+
+        Both times are local times without a time zone, as from
+        ``datetime.now()``. The time zone of other ones would be ignored.
+        """
+        ...
     def watchdog_set_maximum_acceptable_delay(self, max_acceptable_delay: float) -> None: ...
     def check_for_watchdog_exceptions(self) -> None: ...
 

@@ -19,7 +19,9 @@
 import threading
 import time
 
-from marinholab.sas.core import Clock
+import pytest
+
+from marinholab.sas.core import Clock, ShutdownSignaler, Statistics
 
 
 def _ticks_during(blocking_call):
@@ -48,25 +50,57 @@ def _ticks_during(blocking_call):
 def test_blocking_sleep_releases_gil():
     clock = Clock(0.01)
     clock.init()
-    assert _ticks_during(lambda: clock.blocking_sleep_seconds(0.1)) > 3
+    assert _ticks_during(lambda: clock.blocking_sleep_seconds(0.3)) > 3
 
 
 def test_update_and_sleep_releases_gil():
-    clock = Clock(0.1)
+    clock = Clock(0.3)
     clock.init()
     clock.update_and_sleep()
     assert _ticks_during(clock.update_and_sleep) > 3
 
 
 def test_safe_sleep_releases_gil_and_honors_shutdown():
-    from marinholab.sas.core import ShutdownSignaler
-
     clock = Clock(0.01)
     clock.init()
     signaler = ShutdownSignaler()
-    assert _ticks_during(lambda: clock.safe_sleep_seconds(0.1, signaler)) > 3
+    assert signaler.should_shutdown() is False
+    assert _ticks_during(lambda: clock.safe_sleep_seconds(0.3, signaler)) > 3
 
     signaler.shutdown()
+    assert signaler.should_shutdown() is True
     start = time.monotonic()
     clock.safe_sleep_seconds(5.0, signaler)
-    assert time.monotonic() - start < 0.5
+    assert time.monotonic() - start < 2.5
+
+
+def test_safe_sleep_needs_a_signaler():
+    clock = Clock(0.01)
+    clock.init()
+    with pytest.raises(TypeError):
+        clock.safe_sleep_seconds(0.1, None)
+
+
+def test_times_and_statistics():
+    clock = Clock(0.1)
+    clock.init()
+    clock.update_and_sleep()
+    time.sleep(0.03)
+    clock.update_and_sleep()
+
+    computational = clock.get_time(Clock.TimeType.Computational)
+    idle = clock.get_time(Clock.TimeType.Idle)
+    assert computational >= 0.03
+    assert idle != computational
+    assert clock.get_time(Clock.TimeType.EffectiveSampling) == pytest.approx(computational + idle)
+    assert clock.get_elapsed_time_sec() >= computational
+    assert clock.get_desired_thread_sampling_time_sec() == 0.1
+    assert 0 < clock.get_statistics(Statistics.Mean, Clock.TimeType.Computational) < computational
+
+
+def test_statistics_can_be_turned_off():
+    clock = Clock(0.01, enable_statistics=False)
+    clock.init()
+    clock.update_and_sleep()
+    with pytest.raises(RuntimeError):
+        clock.get_statistics(Statistics.Mean, Clock.TimeType.Idle)

@@ -110,16 +110,17 @@ def debug_rcm(
     index: int,
     signed_error: float,
     vfi_gain: float,
+    safe_radius: float,
 ) -> None:
     """Print the RCM-constraint debug block for one constraint.
 
     Args:
         verbose: Per-category flags from :func:`normalize_verbose`.
         index: RCM constraint index.
-        signed_error: Signed line-to-point error scaled by the VFI gain
-            (m^2).
-        vfi_gain: VFI gain applied to the constraint; the violation depth
-            is recovered as ``sqrt(-signed_error / vfi_gain)``.
+        signed_error: ``vfi_gain * (safe_radius**2 - distance**2)``, where
+            ``distance`` is the one between the line and the point (m^2).
+        vfi_gain: VFI gain applied to the constraint.
+        safe_radius: Safe radius of the constraint (m).
     """
     if not verbose["rcm"]:
         return
@@ -127,7 +128,7 @@ def debug_rcm(
     print(f"{tag} signed_error={signed_error:+.6e} (m^2)")
     if signed_error < 0.0:
         if vfi_gain > 0.0:
-            depth = math.sqrt(-signed_error / vfi_gain)
+            depth = math.sqrt(safe_radius**2 - signed_error / vfi_gain) - safe_radius
         else:
             depth = float("inf")
         _violation(f"RCM safe radius exceeded by {depth:.6f} m")

@@ -99,7 +99,7 @@ the internal statistics are updated.)pbdoc");
               [](C &self, const double &seconds, const std::shared_ptr<SS> &shutdown_signaler) {
                   self.safe_sleep_seconds(seconds, shutdown_signaler);
               },
-              py::arg("seconds"), py::arg("shutdown_signaler"),
+              py::arg("seconds"), py::arg("shutdown_signaler").none(false),
               py::call_guard<py::gil_scoped_release>(),
               R"pbdoc(@brief Sleep for approximately the given duration while allowing early exit.
 
@@ -107,18 +107,18 @@ The GIL is released while sleeping.
 
 @param seconds Duration in seconds to sleep.
 @param shutdown_signaler A ShutdownSignaler; the sleep ends early once `should_shutdown()` is True.)pbdoc");
-    clock.def("blocking_sleep_seconds", &C::blocking_sleep_seconds, py::call_guard<py::gil_scoped_release>(), R"pbdoc(@brief Block the calling thread for the specified duration (no early exit).
+    clock.def("blocking_sleep_seconds", &C::blocking_sleep_seconds, py::arg("seconds"), py::call_guard<py::gil_scoped_release>(), R"pbdoc(@brief Block the calling thread for the specified duration (no early exit).
 
 @param seconds Duration in seconds to block.)pbdoc");
 
     clock.def("get_overrun_count", &C::get_overrun_count, R"pbdoc(@brief Return the number of times the sampling period has been missed (overrun).
 
 @return Overrun count as a long integer.)pbdoc");
-    clock.def("get_time", &C::get_time, R"pbdoc(@brief Get a time measurement for a given TimeType.
+    clock.def("get_time", &C::get_time, py::arg("time_type"), R"pbdoc(@brief Get a time measurement for a given TimeType.
 
 @param time_type One of Clock.TimeType (Computational, EffectiveSampling, Idle).
 @return Time value in seconds corresponding to the requested type.)pbdoc");
-    clock.def("get_statistics", &C::get_statistics, R"pbdoc(@brief Get a collected statistic value.
+    clock.def("get_statistics", &C::get_statistics, py::arg("statistics"), py::arg("time_type"), R"pbdoc(@brief Get a collected statistic value.
 
 @param statistics The statistic type to query (see `Statistics`).
 @param time_type The Clock.TimeType to which the statistic applies.

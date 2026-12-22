@@ -40,10 +40,11 @@ def main():
     # 1 ms clock
     clock = Clock(0.001)
 
-    param = os.sched_param(os.sched_get_priority_max(os.SCHED_FIFO))
+    # Only Linux has these functions, and only some users may use this policy.
     try:
+        param = os.sched_param(os.sched_get_priority_max(os.SCHED_FIFO))
         os.sched_setscheduler(0, os.SCHED_FIFO, param)
-    except PermissionError as e:
+    except (AttributeError, PermissionError) as e:
         print(e)
 
     # Always initialize before the loop to reduce latency

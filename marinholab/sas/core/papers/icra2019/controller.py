@@ -104,8 +104,9 @@ class Controller:
     def get_last_error(self) -> np.ndarray | None:
         """Return the task error of the last control step, if any.
 
-        :return: The stacked translation/rotation error vector of the last
-            control step, or ``None`` before the first step.
+        :return: A 2 x 4 matrix with the rotation error of the last control
+            step in the first row, and its translation error in the second
+            one, or ``None`` before the first step.
         """
         return self.last_error
 
@@ -253,6 +254,7 @@ class Controller:
                     constraint_counter,
                     w_c[0],
                     self.vfi_gain,
+                    r,
                 )
                 constraint_counter += 1
 

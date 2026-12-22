@@ -147,12 +147,15 @@ An untagged checkout builds as `0.0.1` (a development version).
 
 ## Testing
 
-A full build + test pipeline runs in an `ubuntu:noble` container:
+The tests are in `tests/`. This installs the package in an `ubuntu:noble`
+container and runs them, as the CI does:
 
 ```bash
-cd docker
-docker compose run --rm marinholab_sas_core
+docker compose -f docker/compose.yml up --build --abort-on-container-failure
 ```
+
+To test an installed package, run `pytest tests`. (`python -m pytest` in this
+folder would find the source tree instead, which has no compiled extension.)
 
 ## License
 

@@ -174,23 +174,25 @@ void init_sas_robot_driver_py(py::module_& m)
             py::smart_holder
             > c(m,"RobotDriver");
 
-    c.def(py::init<const std::shared_ptr<ShutdownSignaler>&>());
+    // The names of the arguments are the ones in _core.pyi.
+    c.def(py::init<const std::shared_ptr<ShutdownSignaler>&>(), py::arg("ss").none(false));
 
     c.def("get_joint_positions", &RobotDriver::get_joint_positions, "");
-    c.def("set_target_joint_positions", &RobotDriver::set_target_joint_positions, "");
+    c.def("set_target_joint_positions", &RobotDriver::set_target_joint_positions, py::arg("target"), "");
 
     c.def("get_joint_velocities", &RobotDriver::get_joint_velocities, "");
-    c.def("set_target_joint_velocities", &RobotDriver::set_target_joint_velocities, "");
+    c.def("set_target_joint_velocities", &RobotDriver::set_target_joint_velocities, py::arg("target"), "");
 
     c.def("get_joint_torques", &RobotDriver::get_joint_torques, "");
-    c.def("set_target_joint_torques", &RobotDriver::set_target_joint_torques, "");
+    c.def("set_target_joint_torques", &RobotDriver::set_target_joint_torques, py::arg("target"), "");
 
     c.def("get_joint_limits", &RobotDriver::get_joint_limits, "");
-    c.def("set_joint_limits", &RobotDriver::set_joint_limits, "");
+    c.def("set_joint_limits", &RobotDriver::set_joint_limits, py::arg("joint_limits"), "");
 
-    c.def("watchdog_start", &RobotDriver::watchdog_start, "");
-    c.def("watchdog_trigger", &RobotDriver::watchdog_trigger, "");
-    c.def("watchdog_set_maximum_acceptable_delay", &RobotDriver::watchdog_set_maximum_acceptable_delay, "");
+    c.def("watchdog_start", &RobotDriver::watchdog_start, py::arg("period"), "");
+    c.def("watchdog_trigger", &RobotDriver::watchdog_trigger, py::arg("time_point_from_the_client"),
+          py::arg("time_point_from_the_server"), py::arg("status"), "");
+    c.def("watchdog_set_maximum_acceptable_delay", &RobotDriver::watchdog_set_maximum_acceptable_delay, py::arg("max_acceptable_delay"), "");
     c.def("check_for_watchdog_exceptions", &RobotDriver::check_for_watchdog_exceptions, "");
 
     c.def("connect", &RobotDriver::connect, "");
