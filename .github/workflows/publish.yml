@@ -95,44 +95,24 @@ jobs:
           rm -f dist/*-linux_*.whl
           ls dist/    # exactly one wheel per (os, python) leg: what upload/PyPI see
 
-      # Install the wheel in a clean environment and use it. --no-deps: only
+      # Install the wheel in a clean environment and test it. --no-deps: only
       # papers.icra2019 needs marinholab-solvers-qpoases, whose wheels do not
-      # cover every platform and Python version; dqrobotics comes from its
-      # pre-releases, the ones with wheels for Python >= 3.10.
-      - name: Smoke test
+      # cover every platform and Python version (without it, its tests are
+      # skipped); dqrobotics comes from its pre-releases, the ones with wheels
+      # for Python >= 3.10. The tests run from a neutral directory, because the
+      # source tree would hide the installed package.
+      - name: Test
         shell: bash
         run: |
           python -m venv smoke
           if [ "$RUNNER_OS" = "Windows" ]; then PY=smoke/Scripts/python; else PY=smoke/bin/python; fi
           $PY -m pip install --upgrade pip
           $PY -m pip install --pre dqrobotics numpy termcolor
+          $PY -m pip install pytest
+          $PY -m pip install --only-binary :all: marinholab-solvers-qpoases || echo "No wheel of qpOASES for this platform."
           $PY -m pip install --no-deps dist/*.whl
           cd "$RUNNER_TEMP"
-          $GITHUB_WORKSPACE/$PY -c "
-          import numpy as np
-          from dqrobotics import DQ
-          from marinholab.sas.core import Clock, SerialManipulatorSimulatorFriendly as SM
-          arm = SM(offset_before=[DQ([1])] * 3, offset_after=[DQ([1])] * 3,
-                   actuation_types=[SM.ActuationType.RX, SM.ActuationType.RY, SM.ActuationType.RZ])
-          q = np.array([0.1, -0.2, 0.3])
-          assert np.shape(arm.raw_pose_jacobian(q, 2)) == (8, 3)
-          # Inherited DQ_SerialManipulator methods run in the dqrobotics
-          # package's own copy of the library, on an object built by _core.
-          assert arm.fkm(q) == arm.raw_fkm(q, 2)
-          assert np.allclose(arm.pose_jacobian(q), arm.raw_pose_jacobian(q, 2))
-          print(arm.fkm(q))
-          "
-          # marinholab and marinholab.sas must stay namespace packages (no
-          # __init__.py), or they hide the marinholab.* packages of other
-          # distributions (marinholab-solvers-qpoases, marinholab-ur3e-r820).
-          mkdir -p other/marinholab/other_package
-          echo "VALUE = 1" > other/marinholab/other_package/__init__.py
-          PYTHONPATH=other $GITHUB_WORKSPACE/$PY -c "
-          import marinholab, marinholab.sas, marinholab.sas.core, marinholab.other_package
-          assert getattr(marinholab, '__file__', None) is None, marinholab.__file__
-          assert getattr(marinholab.sas, '__file__', None) is None, marinholab.sas.__file__
-          print('namespace packages OK')
-          "
+          "$GITHUB_WORKSPACE/$PY" -m pytest -v -rs "$GITHUB_WORKSPACE/tests"
 
       - name: Upload wheel artifact
         uses: actions/upload-artifact@v6
@@ -141,8 +121,26 @@ jobs:
           path: dist/
           retention-days: 7
 
+  # The tests on Linux with everything that the wheels are tested without: a
+  # source installation, qpOASES and PyQt6.
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: build
+        run: docker compose -f docker/compose.yml build
+
+      # Plain `docker compose up` exits 0 even when a container fails.
+      - name: run
+        run: docker compose -f docker/compose.yml up --abort-on-container-failure
+
   publish:
-    needs: [build]
+    needs: [build, test]
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
