@@ -58,10 +58,11 @@ class CMakeBuild(build_ext):
         # Can be set with Conda-Build, for example.
         cmake_generator = os.environ.get("CMAKE_GENERATOR", "")
 
-        # Set Python_EXECUTABLE instead if you use PYBIND11_FINDPYTHON
+        # CMakeLists.txt sets PYBIND11_FINDPYTHON, which reads Python_EXECUTABLE. With any
+        # other name, CMake picks a Python by itself, and _core can be built for the wrong one.
         cmake_args = [
             f"-DCMAKE_LIBRARY_OUTPUT_DIRECTORY={extdir}{os.sep}",
-            f"-DPYTHON_EXECUTABLE={sys.executable}",
+            f"-DPython_EXECUTABLE={sys.executable}",
             f"-DCMAKE_BUILD_TYPE={cfg}"  # not used on MSVC, but no harm
         ]
         build_args = []
