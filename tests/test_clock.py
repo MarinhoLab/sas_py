@@ -15,7 +15,7 @@
 #    You should have received a copy of the GNU Lesser General Public License
 #    along with sas_py.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Regression test: sleeping Clock methods must release the GIL."""
+"""Tests for the Clock: sampling times, sleeps, statistics, and that sleeping releases the GIL."""
 import threading
 import time
 
@@ -72,6 +72,29 @@ def test_safe_sleep_releases_gil_and_honors_shutdown():
     start = time.monotonic()
     clock.safe_sleep_seconds(5.0, signaler)
     assert time.monotonic() - start < 2.5
+
+
+@pytest.mark.parametrize("seconds", [0.0005, 0.1, 2.5, 60.0])
+def test_sampling_time(seconds):
+    # The ones over 2.147 s used to overflow a 32-bit integer of nanoseconds.
+    assert Clock(seconds).get_desired_thread_sampling_time_sec() == pytest.approx(seconds, abs=1e-9)
+
+
+@pytest.mark.parametrize(
+    "sleep",
+    [
+        lambda clock, seconds: clock.blocking_sleep_seconds(seconds),
+        lambda clock, seconds: clock.safe_sleep_seconds(seconds, ShutdownSignaler()),
+    ],
+    ids=["blocking", "safe"],
+)
+def test_sleep_is_never_too_short(sleep):
+    # 0.3 / 0.1 is slightly less than 3, and used to be rounded down to 2 sampling times.
+    clock = Clock(0.1)
+    clock.init()
+    start = time.perf_counter()
+    sleep(clock, 0.3)
+    assert 0.295 <= time.perf_counter() - start < 2.0
 
 
 def test_safe_sleep_needs_a_signaler():

@@ -140,6 +140,18 @@ def test_watchdog_needs_a_signal_in_every_period():
     assert "signal was lost" in wait_for_alarm(driver)
 
 
+def test_watchdog_waits_one_period_for_the_first_signal():
+    driver = RobotDriver(ShutdownSignaler())
+    driver.watchdog_start(timedelta(seconds=2))
+
+    end = time.monotonic() + 0.5
+    while time.monotonic() < end:
+        driver.check_for_watchdog_exceptions()
+        time.sleep(0.02)
+
+    assert "signal was lost" in wait_for_alarm(driver)
+
+
 @pytest.mark.parametrize(
     "delay, status, message",
     [(timedelta(seconds=10), True, "delayed"), (timedelta(0), False, "status is false")],

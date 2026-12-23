@@ -72,14 +72,19 @@ class Clock:
     def safe_sleep_seconds(self, seconds: float, shutdown_signaler: ShutdownSignaler) -> None:
         """Sleep for approximately the given duration while allowing early exit.
 
-        :param seconds: Duration in seconds to sleep.
+        :param seconds: Duration in seconds to sleep, rounded up to a whole
+            number of sampling times.
         :param shutdown_signaler: Sleep ends early once its
             ``should_shutdown()`` is True.
         """
         ...
 
     def blocking_sleep_seconds(self, seconds: float) -> None:
-        """Block the calling thread for the specified duration (no early exit)."""
+        """Block the calling thread for the specified duration (no early exit).
+
+        :param seconds: Duration in seconds to block, rounded up to a whole
+            number of sampling times.
+        """
         ...
 
     def get_overrun_count(self) -> int:
@@ -124,7 +129,12 @@ class RobotDriver:
     def get_joint_limits(self) -> tuple[np.ndarray, np.ndarray]: ...
     def set_joint_limits(self, joint_limits: tuple[np.ndarray, np.ndarray]) -> None: ...
 
-    def watchdog_start(self, period: timedelta) -> None: ...
+    def watchdog_start(self, period: timedelta) -> None:
+        """Start to watch for a signal in every period.
+
+        The first ``watchdog_trigger()`` has one period to arrive, too.
+        """
+        ...
     def watchdog_trigger(
         self,
         time_point_from_the_client: datetime,

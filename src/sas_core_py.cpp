@@ -105,11 +105,11 @@ the internal statistics are updated.)pbdoc");
 
 The GIL is released while sleeping.
 
-@param seconds Duration in seconds to sleep.
+@param seconds Duration in seconds to sleep, rounded up to a whole number of sampling times.
 @param shutdown_signaler A ShutdownSignaler; the sleep ends early once `should_shutdown()` is True.)pbdoc");
     clock.def("blocking_sleep_seconds", &C::blocking_sleep_seconds, py::arg("seconds"), py::call_guard<py::gil_scoped_release>(), R"pbdoc(@brief Block the calling thread for the specified duration (no early exit).
 
-@param seconds Duration in seconds to block.)pbdoc");
+@param seconds Duration in seconds to block, rounded up to a whole number of sampling times.)pbdoc");
 
     clock.def("get_overrun_count", &C::get_overrun_count, R"pbdoc(@brief Return the number of times the sampling period has been missed (overrun).
 

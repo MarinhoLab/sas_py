@@ -71,14 +71,13 @@ def test_jacobian_is_the_derivative_of_the_pose(arm):
         np.testing.assert_allclose(jacobian, np.transpose(differences), atol=1e-8)
 
 
-def test_jacobian_derivative():
-    # Without offsets that rotate: the pinned sas_cpp computes a wrong derivative with them.
-    arm = SerialManipulatorSimulatorFriendly([DQ([1])] * len(TYPES), [DQ([1])] * len(TYPES), TYPES)
+def test_jacobian_derivative(arm):
     h = 1e-6
     q_dot = np.array([0.3, 0.1, -0.4, 0.2, 0.6, -0.5])
-    last = len(TYPES) - 1
-    difference = (arm.raw_pose_jacobian(Q + h * q_dot, last) - arm.raw_pose_jacobian(Q - h * q_dot, last)) / (2 * h)
-    np.testing.assert_allclose(arm.raw_pose_jacobian_derivative(Q, q_dot, last), difference, atol=1e-8)
+    for link in range(len(TYPES)):
+        after, before = (arm.raw_pose_jacobian(Q + step, link) for step in (h * q_dot, -h * q_dot))
+        derivative = arm.raw_pose_jacobian_derivative(Q, q_dot, link)
+        np.testing.assert_allclose(derivative, (after - before) / (2 * h), atol=1e-8)
 
 
 def test_works_as_an_arm_of_dqrobotics(arm):
