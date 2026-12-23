@@ -16,10 +16,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Build-time Python packages (used with `pip install --no-build-isolation`).
-RUN python3 -m pip install --no-cache-dir --break-system-packages \
-        setuptools wheel ninja setuptools-git-versioning
-
 WORKDIR /opt/sas_py
 # `COPY .` includes the populated git-submodule trees (submodules/sas_cpp,
 # submodules/dqrobotics_cpp, submodules/pybind11) from the build context. No

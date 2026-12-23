@@ -5,8 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-echo "=== pip install . --no-build-isolation ==="
-python3 -m pip install --no-cache-dir --break-system-packages . --no-build-isolation
+echo "=== pip install . ==="
+python3 -m pip install --no-cache-dir --break-system-packages .
 
 # Run the tests from a neutral directory so `import marinholab` resolves to
 # the *installed* package in site-packages, not the source tree in /opt/sas_py

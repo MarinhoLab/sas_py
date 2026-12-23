@@ -53,10 +53,10 @@ From source:
 ```bash
 git clone --recursive https://github.com/MarinhoLab/sas_py.git
 cd sas_py
-pip install . --no-build-isolation
+pip install .
 ```
 
-Building requires `cmake` (>= 3.16), `ninja`, a C++17 compiler and Eigen3.
+Building requires a C++17 compiler and Eigen3.
 On Debian/Ubuntu:
 
 ```bash
@@ -67,7 +67,7 @@ On macOS, with Eigen from Homebrew:
 
 ```bash
 brew install eigen cmake ninja
-CMAKE_ARGS="-DCMAKE_PREFIX_PATH=$(brew --prefix)" pip install . --no-build-isolation
+CMAKE_ARGS="-DCMAKE_PREFIX_PATH=$(brew --prefix)" pip install .
 ```
 
 On Windows, Eigen comes from vcpkg, expected at `C:/vcpkg`
@@ -76,6 +76,7 @@ On Windows, Eigen comes from vcpkg, expected at `C:/vcpkg`
 ## Usage
 
 ```python
+import numpy as np
 from marinholab.sas.core import (
     Clock,
     Statistics,

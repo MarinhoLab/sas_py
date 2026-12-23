@@ -1,6 +1,6 @@
 [build-system]
 requires = [
-    "setuptools>=42",
+    "setuptools>=77",  # For the license expression
     "wheel",
     "setuptools-git-versioning>=2.0,<3",
     "ninja",
@@ -13,7 +13,7 @@ name = "marinholab-sas-core"
 description = "Python bindings for the ROS-free SmartArmStack C++ core (marinholab_sas_core)."
 readme = "README.md"
 requires-python = ">= 3.10"
-license = {text = "LGPL-3.0-or-later"}
+license = "LGPL-3.0-or-later"
 authors = [
     {name = "Murilo M. Marinho", email = "murilomarinho@ieee.org"}
 ]

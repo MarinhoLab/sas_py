@@ -73,7 +73,9 @@ class Clock:
         """Sleep for approximately the given duration while allowing early exit.
 
         :param seconds: Duration in seconds to sleep, rounded up to a whole
-            number of sampling times.
+            number of sampling times. The first one ends with the current
+            period of the loop, so the sleep can be up to one sampling time
+            shorter.
         :param shutdown_signaler: Sleep ends early once its
             ``should_shutdown()`` is True.
         """
@@ -83,7 +85,9 @@ class Clock:
         """Block the calling thread for the specified duration (no early exit).
 
         :param seconds: Duration in seconds to block, rounded up to a whole
-            number of sampling times.
+            number of sampling times. The first one ends with the current
+            period of the loop, so the sleep can be up to one sampling time
+            shorter.
         """
         ...
 
