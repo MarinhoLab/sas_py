@@ -142,8 +142,11 @@ The examples are installed as commands:
 The version is computed from git tags at build time by
 `setuptools-git-versioning`. A monthly version tag of the form `YY.MM`
 (e.g. `26.09`) plus the number of commits since that tag yields a rolling
-`YY.MM.NN` version (e.g. `26.09.3`), mirroring `MarinhoLab/sas_cpp`.
+`YY.MM.NN` version (e.g. `26.09.3`). `MarinhoLab/sas_cpp` counts all of its
+commits instead, so the two versions differ.
 An untagged checkout builds as `0.0.1` (a development version).
+
+Every push to `main` publishes the new version to PyPI.
 
 ## Testing
 

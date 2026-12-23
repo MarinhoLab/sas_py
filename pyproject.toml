@@ -64,7 +64,7 @@ namespaces = true
 "marinholab.sas.core.gui" = ["assets/*.svg"]
 
 # https://pypi.org/project/setuptools-git-versioning/
-# Rolling version scheme, matching Marinholab/sas_cpp's YY.MM.NN intent:
+# Rolling version scheme. MarinhoLab/sas_cpp has another one, which needs no tag.
 #   YY.MM  = a monthly version tag (no "v" prefix), e.g. 26.09.
 #   .NN    = the number of commits since that tag ({ccount}).
 # A checkout {N} commits after tag 26.09 builds as 26.09.N; an untagged
