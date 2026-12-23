@@ -16,7 +16,7 @@
 #    along with sas_py.  If not, see <https://www.gnu.org/licenses/>.
 
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pytest
@@ -150,6 +150,25 @@ def test_watchdog_waits_one_period_for_the_first_signal():
         time.sleep(0.02)
 
     assert "signal was lost" in wait_for_alarm(driver)
+
+
+@pytest.mark.parametrize("hours", [-11, 0, 5, 14])
+def test_watchdog_uses_the_time_zone(hours):
+    driver = RobotDriver(ShutdownSignaler())
+    driver.watchdog_set_maximum_acceptable_delay(1.0)
+    now = datetime.now(timezone(timedelta(hours=hours)))
+    driver.watchdog_trigger(now, datetime.now(), True)
+    driver.watchdog_start(timedelta(seconds=1))
+    time.sleep(0.5)
+    driver.check_for_watchdog_exceptions()
+    assert "signal was lost" in wait_for_alarm(driver, timeout=4.0)
+
+
+def test_watchdog_needs_a_datetime():
+    driver = RobotDriver(ShutdownSignaler())
+    for time_points in ((time.time(), datetime.now()), (datetime.now(), None)):
+        with pytest.raises(TypeError, match="datetime"):
+            driver.watchdog_trigger(*time_points, True)  # pyright: ignore[reportArgumentType]
 
 
 @pytest.mark.parametrize(

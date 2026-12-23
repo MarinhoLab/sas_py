@@ -38,6 +38,19 @@ namespace marinholab::sas::core
 // The sas_cpp headers no longer bring Eigen's names into scope.
 using Eigen::VectorXd;
 
+namespace
+{
+/// Like the conversion of pybind11/chrono.h, but with the time zone of the datetime. Without one, it is a local time.
+std::chrono::system_clock::time_point to_time_point(const py::object& datetime)
+{
+    if (!py::isinstance(datetime, py::module_::import("datetime").attr("datetime")))
+        throw py::type_error("The time points of the watchdog have to be datetime.datetime");
+    const std::chrono::duration<double> seconds(datetime.attr("timestamp")().cast<double>());
+    return std::chrono::system_clock::time_point(
+        std::chrono::duration_cast<std::chrono::system_clock::duration>(seconds));
+}
+}  // namespace
+
 //https://pybind11.readthedocs.io/en/stable/advanced/classes.html
 //Trampoline class
 class RobotDriverPy: public RobotDriver, public py::trampoline_self_life_support
@@ -190,8 +203,14 @@ void init_sas_robot_driver_py(py::module_& m)
     c.def("set_joint_limits", &RobotDriver::set_joint_limits, py::arg("joint_limits"), "");
 
     c.def("watchdog_start", &RobotDriver::watchdog_start, py::arg("period"), "");
-    c.def("watchdog_trigger", &RobotDriver::watchdog_trigger, py::arg("time_point_from_the_client"),
-          py::arg("time_point_from_the_server"), py::arg("status"), "");
+    c.def("watchdog_trigger",
+          [](RobotDriver& self, const py::object& time_point_from_the_client,
+             const py::object& time_point_from_the_server, const bool status)
+          {
+              self.watchdog_trigger(to_time_point(time_point_from_the_client),
+                                    to_time_point(time_point_from_the_server), status);
+          },
+          py::arg("time_point_from_the_client"), py::arg("time_point_from_the_server"), py::arg("status"), "");
     c.def("watchdog_set_maximum_acceptable_delay", &RobotDriver::watchdog_set_maximum_acceptable_delay, py::arg("max_acceptable_delay"), "");
     c.def("check_for_watchdog_exceptions", &RobotDriver::check_for_watchdog_exceptions, "");
 
