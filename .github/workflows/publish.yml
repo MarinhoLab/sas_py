@@ -7,6 +7,11 @@ on:
   pull_request:
     branches: [ "main" ]
 
+# A new push to a pull request replaces the run for the previous one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ${{ matrix.os }}
@@ -17,7 +22,9 @@ jobs:
         # publishes wheels for (3.10-3.14 on Linux x86_64/aarch64, macOS arm64
         # and Windows).
         os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, windows-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        # A pull request builds for the oldest and the newest version only. The
+        # others follow on main, where all of them have to pass before publishing.
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.10", "3.14"]' || '["3.10", "3.11", "3.12", "3.13", "3.14"]') }}
 
     # macOS: the oldest macOS the wheel supports.
     env:
